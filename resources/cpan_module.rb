@@ -35,10 +35,12 @@ action_class do
     return false if existing_version.empty? # mod doesn't exist
     return true if new_resource.version.nil? # mod exists and version is unimportant
 
-    comparator, pending_version = version_comparison
-    current_version = Gem::Version.new(existing_version)
-    requested_version = Gem::Version.new(pending_version)
-    current_version.method(comparator).call(requested_version)
+    # CPAN uses == for equality and treats a bare version as a minimum.
+    requirements = new_resource.version.split(',').map do |constraint|
+      expression = constraint.strip.sub(/\A==/, '=')
+      expression.match?(/\A\d/) ? ">= #{expression}" : expression
+    end
+    Gem::Requirement.new(*requirements).satisfied_by?(Gem::Version.new(existing_version))
   end
 
   def parse_cpan_version
@@ -93,13 +95,6 @@ action_class do
     return '/var/root' if platform?('mac_os_x')
     return 'C:\\' if platform?('windows')
     '/root'
-  end
-
-  def version_comparison
-    comparator, pending_version = new_resource.version.split(' ', 2)
-    return ['>=', comparator] if pending_version.nil?
-
-    [comparator, pending_version]
   end
 
   def resolved_cpanm_path

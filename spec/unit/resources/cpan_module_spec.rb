@@ -61,6 +61,34 @@ describe 'cpan_module' do
     end
   end
 
+  context 'with an installed module and a version requirement' do
+    let(:installed_version) { '3.23.900' }
+
+    {
+      '==3.23.900' => true,
+      '== 3.23.900' => true,
+      '==3.23.899' => false,
+      '3.23.899' => true,
+      '3.23.901' => false,
+      '>= 3.0, < 4.0' => true,
+      '>= 3.0, < 3.1' => false,
+    }.each do |requirement, satisfied|
+      context "with version #{requirement}" do
+        recipe do
+          cpan_module 'Test::MockModule' do
+            version requirement
+          end
+        end
+
+        if satisfied
+          it { is_expected.not_to run_execute('CPAN :install Test::MockModule') }
+        else
+          it { is_expected.to run_execute('CPAN :install Test::MockModule') }
+        end
+      end
+    end
+  end
+
   context 'with uninstall action' do
     recipe do
       cpan_module 'Test::MockModule' do
