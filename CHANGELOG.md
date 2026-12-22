@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [9.0.2](https://github.com/sous-chefs/perl/compare/v9.0.1...v9.0.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* honour exact CPAN versions and version ranges on repeat runs ([#114](https://github.com/sous-chefs/perl/issues/114)) ([c1f81c1](https://github.com/sous-chefs/perl/commit/c1f81c1c23af4734fcb2752162d4f2a343b113d3))
+* parse installed CPAN module versions without raising NoMethodError ([#113](https://github.com/sous-chefs/perl/issues/113)) ([aa65b30](https://github.com/sous-chefs/perl/commit/aa65b30b9cc832c581d385418849d55a102cd686))
+
 ## [9.0.1](https://github.com/sous-chefs/perl/compare/v9.0.0...v9.0.1) (2026-07-09)
 
 
