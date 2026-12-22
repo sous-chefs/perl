@@ -6,8 +6,10 @@ describe 'cpan_module' do
   step_into :cpan_module
   platform 'ubuntu', '24.04'
 
+  let(:installed_version) { '' }
+
   before do
-    shellout = instance_double(Mixlib::ShellOut, run_command: nil, stdout: '', error?: false)
+    shellout = instance_double(Mixlib::ShellOut, run_command: nil, stdout: installed_version.dup, error?: false)
 
     allow(Mixlib::ShellOut).to receive(:new).and_return(shellout)
   end
@@ -25,6 +27,12 @@ describe 'cpan_module' do
         command: '/usr/local/bin/cpanm --quiet --notest Test::MockModule',
         environment: { 'HOME' => '/root', 'PATH' => '/usr/local/bin:/usr/bin:/bin' }
       )
+    end
+
+    context 'when the module is already installed' do
+      let(:installed_version) { '1.08' }
+
+      it { is_expected.not_to run_execute('CPAN :install Test::MockModule') }
     end
   end
 
@@ -44,6 +52,12 @@ describe 'cpan_module' do
         cwd: '/tmp',
         command: '/opt/cpanm --quiet --force Test::MockModule~">= 1.01"'
       )
+    end
+
+    context 'when the installed version satisfies the constraint' do
+      let(:installed_version) { 'v1.01_02' }
+
+      it { is_expected.not_to run_execute('CPAN :install Test::MockModule') }
     end
   end
 
